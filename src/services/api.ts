@@ -147,11 +147,13 @@ export const adminCampaignService = {
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError) throw authError;
     if (!authData.user) throw new Error('You must be signed in to create a campaign.');
+    const { data: admin, error: adminError } = await supabase.from('admin_users').select('id').eq('user_id', authData.user.id).single();
+    if (adminError) throw adminError;
     const { data, error } = await supabase.from('notification_campaigns').insert({
       ...campaign,
       video_id: campaign.video_id ?? null,
       scheduled_at: campaign.scheduled_at || null,
-      created_by: authData.user.id,
+      created_by: admin.id,
       sent_count: 0,
       failed_count: 0,
     }).select().single();
