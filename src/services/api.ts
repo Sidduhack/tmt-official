@@ -79,7 +79,7 @@ export const siteSettingsService = {
 };
 
 export const adminVideoService = {
-  async getAll(filters?: { status?: string; category_id?: string; search?: string }): Promise<Video[]> {
+  async getAll(filters?: { status?: Video['status']; category_id?: string; search?: string }): Promise<Video[]> {
     let query = supabase.from('videos').select('*, video_categories(name, slug, color)').order('created_at', { ascending: false });
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.category_id) query = query.eq('category_id', filters.category_id);
@@ -87,8 +87,21 @@ export const adminVideoService = {
     const { data, error } = await query; if (error) throw error; return data as Video[];
   },
   async getById(id: string): Promise<Video | null> { const { data, error } = await supabase.from('videos').select('*, video_categories(*)').eq('id', id).single(); if (error) { if (error.code === 'PGRST116') return null; throw error; } return data as Video; },
-  async create(video: Omit<Video, 'id' | 'created_at' | 'updated_at' | 'view_count'>): Promise<Video> { const { data, error } = await supabase.from('videos').insert({ ...video, tags: video.tags || [] }).select().single(); if (error) throw error; return data as Video; },
-  async update(id: string, updates: Partial<Video>): Promise<Video> { const { data, error } = await supabase.from('videos').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', id).select().single(); if (error) throw error; return data as Video; },
+  async create(video: Omit<Video, 'id' | 'created_at' | 'updated_at' | 'view_count' | 'created_by' | 'video_categories'>): Promise<Video> {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!authData.user) throw new Error('You must be signed in to create a video.');
+    const { data: admin, error: adminError } = await supabase.from('admin_users').select('id').eq('user_id', authData.user.id).single();
+    if (adminError) throw adminError;
+    const { data, error } = await supabase.from('videos').insert({ ...video, created_by: admin.id, tags: video.tags || [] }).select().single();
+    if (error) throw error;
+    return data as Video;
+  },
+  async update(id: string, updates: Partial<Omit<Video, 'video_categories'>>): Promise<Video> {
+    const { data, error } = await supabase.from('videos').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    if (error) throw error;
+    return data as Video;
+  },
   async delete(id: string): Promise<void> { const { error } = await supabase.from('videos').delete().eq('id', id); if (error) throw error; },
   async publish(id: string): Promise<Video> { return this.update(id, { status: 'published', published_at: new Date().toISOString() }); },
   async unpublish(id: string): Promise<Video> { return this.update(id, { status: 'draft', published_at: null }); },
@@ -103,19 +116,19 @@ export const adminCategoryService = {
 };
 
 export const adminSubscriberService = {
-  async getAll(filters?: { status?: string; search?: string }): Promise<Subscriber[]> {
+  async getAll(filters?: { status?: Subscriber['status']; search?: string }): Promise<Subscriber[]> {
     let query = supabase.from('subscribers').select('*').order('created_at', { ascending: false });
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.search) query = query.ilike('email', `%${filters.search}%`);
-    const { data, error } = await query; if (error) throw error; return data as Subscriber[];
+    const { data, error } = await query; if (error) throw error; return data as unknown as Subscriber[];
   },
   async getCounts(): Promise<Record<string, number>> { const { data, error } = await supabase.rpc('get_subscriber_counts'); if (error) throw error; return (data as { status: string; count: number }[]).reduce((acc, item) => { acc[item.status] = item.count; return acc; }, {} as Record<string, number>); },
-  async updateStatus(id: string, status: Subscriber['status']): Promise<void> { const updates: Partial<Subscriber> = { status, updated_at: new Date().toISOString() }; if (status === 'confirmed') updates.confirmed_at = new Date().toISOString(); if (status === 'unsubscribed') updates.unsubscribed_at = new Date().toISOString(); const { error } = await supabase.from('subscribers').update(updates).eq('id', id); if (error) throw error; },
+  async updateStatus(id: string, status: Subscriber['status']): Promise<void> { const updates: Partial<Pick<Subscriber, 'status' | 'confirmed_at' | 'unsubscribed_at' | 'updated_at'>> = { status, updated_at: new Date().toISOString() }; if (status === 'confirmed') updates.confirmed_at = new Date().toISOString(); if (status === 'unsubscribed') updates.unsubscribed_at = new Date().toISOString(); const { error } = await supabase.from('subscribers').update(updates).eq('id', id); if (error) throw error; },
   async delete(id: string): Promise<void> { const { error } = await supabase.from('subscribers').delete().eq('id', id); if (error) throw error; },
 };
 
 export const adminMessageService = {
-  async getAll(filters?: { status?: string; search?: string }): Promise<ContactMessage[]> {
+  async getAll(filters?: { status?: ContactMessage['status']; search?: string }): Promise<ContactMessage[]> {
     let query = supabase.from('contact_messages').select('*').order('created_at', { ascending: false });
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.search) query = query.or(`name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,subject.ilike.%${filters.search}%`);
@@ -126,7 +139,7 @@ export const adminMessageService = {
 };
 
 export const adminFeedbackService = {
-  async getAll(filters?: { status?: string; category?: string; search?: string }): Promise<Feedback[]> {
+  async getAll(filters?: { status?: Feedback['status']; category?: Feedback['category']; search?: string }): Promise<Feedback[]> {
     let query = supabase.from('feedback').select('*').order('created_at', { ascending: false });
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.category) query = query.eq('category', filters.category);
