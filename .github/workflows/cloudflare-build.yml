@@ -17,8 +17,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: TypeScript audit (known legacy errors; non-blocking)
+      - name: TypeScript validation
         run: npm run typecheck
-        continue-on-error: true
       - name: Production build (Vite)
         run: npm run build
