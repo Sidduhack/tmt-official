@@ -65,3 +65,4 @@ function SubscriberPagination({ current, total, onChange }: { current: number; t
     </nav>
   );
 }
+}
