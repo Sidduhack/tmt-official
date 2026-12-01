@@ -10,7 +10,7 @@ function getSessionId(): string {
 export async function trackEvent(eventName: string, properties: Record<string, unknown> = {}): Promise<void> {
   try {
     const { error } = await supabase.from('analytics_events').insert({
-      event_name: eventName, properties, session_id: getSessionId(), user_id: null,
+      event_name: eventName, properties: properties as import('@/lib/database.types').Json, session_id: getSessionId(), user_id: null,
       page_url: typeof window !== 'undefined' ? window.location.href : '',
       referrer: typeof document !== 'undefined' ? document.referrer : null,
       user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
