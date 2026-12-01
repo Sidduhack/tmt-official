@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Loader2, Mail, ChevronLeft, ChevronRight, Filter, MoreVertical, Trash2, Check, X, Send } from 'lucide-react';
+import { Search, Loader2, Mail, ChevronLeft, ChevronRight, Filter, MoreVertical, Trash2, Check, X, Send, Clock } from 'lucide-react';
 import { cn } from '@/utils/helpers';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
