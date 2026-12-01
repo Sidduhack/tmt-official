@@ -49,6 +49,7 @@ export function AdminSubscribers() {
       const campaign = await adminCampaignService.create({
         subject: 'TMT OFFICIAL Update',
         content: 'Thank you for following TMT OFFICIAL.',
+        video_id: null,
         status: 'scheduled',
         recipient_count: counts.confirmed || 0,
         scheduled_at: new Date().toISOString(),
