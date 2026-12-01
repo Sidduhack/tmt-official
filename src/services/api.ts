@@ -4,7 +4,7 @@ import type { Video, VideoCategory, Subscriber, ContactMessage, Feedback, Notifi
 export const videoService = {
   async getPublished(limit = 12, offset = 0, categorySlug?: string, featured?: boolean): Promise<Video[]> {
     const { data, error } = await supabase.rpc('get_published_videos', { p_limit: limit, p_offset: offset, p_category_slug: categorySlug, p_featured: featured ?? null });
-    if (error) throw error; return data as Video[];
+    if (error) throw error; return (data ?? []).map(row => ({ ...row, video_categories: row.category_name ? { name: row.category_name, slug: row.category_slug ?? '', color: row.category_color ?? null } : undefined })) as unknown as Video[];
   },
   async getPublishedCount(categorySlug?: string, featured?: boolean): Promise<number> {
     const { data, error } = await supabase.rpc('count_published_videos', { p_category_slug: categorySlug, p_featured: featured ?? null });
