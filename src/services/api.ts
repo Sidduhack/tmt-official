@@ -138,8 +138,35 @@ export const adminFeedbackService = {
 };
 
 export const adminCampaignService = {
-  async getAll(): Promise<NotificationCampaign[]> { const { data, error } = await supabase.from('notification_campaigns').select('*, videos(title, slug, thumbnail_url)').order('created_at', { ascending: false }); if (error) throw error; return data as (NotificationCampaign & { videos: { title: string; slug: string; thumbnail_url: string | null } | null })[]; },
-  async create(campaign: Omit<NotificationCampaign, 'id' | 'created_at' | 'updated_at' | 'sent_count' | 'failed_count' | 'sent_at'>): Promise<NotificationCampaign> { const { data, error } = await supabase.from('notification_campaigns').insert({ ...campaign, sent_count: 0, failed_count: 0 }).select().single(); if (error) throw error; return data as NotificationCampaign; },
+  async getAll(): Promise<(NotificationCampaign & { videos: { title: string; slug: string; thumbnail_url: string | null } | null })[]> {
+    const { data, error } = await supabase.from('notification_campaigns').select('*, videos(title, slug, thumbnail_url)').order('created_at', { ascending: false });
+    if (error) throw error;
+    return data as (NotificationCampaign & { videos: { title: string; slug: string; thumbnail_url: string | null } | null })[];
+  },
+  async create(campaign: { video_id?: string | null; subject: string; content: string; status?: NotificationCampaign['status']; recipient_count?: number; scheduled_at?: string | null }): Promise<NotificationCampaign> {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!authData.user) throw new Error('You must be signed in to create a campaign.');
+    const { data, error } = await supabase.from('notification_campaigns').insert({
+      ...campaign,
+      video_id: campaign.video_id ?? null,
+      scheduled_at: campaign.scheduled_at || null,
+      created_by: authData.user.id,
+      sent_count: 0,
+      failed_count: 0,
+    }).select().single();
+    if (error) throw error;
+    return data as NotificationCampaign;
+  },
+  async update(id: string, updates: Partial<Pick<NotificationCampaign, 'video_id' | 'subject' | 'content' | 'status' | 'recipient_count' | 'scheduled_at'>>): Promise<NotificationCampaign> {
+    const { data, error } = await supabase.from('notification_campaigns').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    if (error) throw error;
+    return data as NotificationCampaign;
+  },
+  async delete(id: string): Promise<void> {
+    const { error } = await supabase.from('notification_campaigns').delete().eq('id', id);
+    if (error) throw error;
+  },
   async send(campaignId: string): Promise<void> { const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-campaign-emails`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}` }, body: JSON.stringify({ campaignId }) }); if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Failed to send campaign'); } },
 };
 
