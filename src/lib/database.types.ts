@@ -65,7 +65,18 @@ export interface Database {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      is_admin: { Args: { user_id: string }; Returns: boolean };
+      is_super_admin: { Args: { user_id: string }; Returns: boolean };
+      log_admin_action: { Args: { p_action: string; p_resource_type: string; p_resource_id?: string | null; p_metadata?: Json }; Returns: undefined };
+      increment_video_view: { Args: { p_video_id: string }; Returns: undefined };
+      get_video_with_category: { Args: { p_video_id: string }; Returns: { id: string; title: string; slug: string; description: string | null; video_url: string; thumbnail_url: string | null; platform: string; status: string; featured: boolean; published_at: string | null; created_at: string; view_count: number; tags: string[]; category_name: string | null; category_slug: string | null; category_color: string | null }[] };
+      get_published_videos: { Args: { p_limit?: number; p_offset?: number; p_category_slug?: string | null; p_featured?: boolean | null }; Returns: { id: string; title: string; slug: string; description: string | null; video_url: string; thumbnail_url: string | null; platform: string; category_id: string | null; status: string; featured: boolean; published_at: string | null; created_at: string; view_count: number; tags: string[]; category_name: string | null; category_slug: string | null; category_color: string | null }[] };
+      count_published_videos: { Args: { p_category_slug?: string | null; p_featured?: boolean | null }; Returns: number };
+      get_subscriber_counts: { Args: Record<PropertyKey, never>; Returns: { status: string; count: number }[] };
+      get_analytics_summary: { Args: { p_days?: number }; Returns: { event_name: string; count: number; unique_sessions: number }[] };
+      get_daily_analytics: { Args: { p_days?: number }; Returns: { date: string; event_name: string; count: number }[] };
+    };
     Enums: { user_role: 'admin' | 'editor'; video_status: 'draft' | 'published' | 'scheduled'; video_platform: 'youtube' | 'vimeo' | 'direct' | 'other'; subscriber_status: 'pending' | 'confirmed' | 'unsubscribed'; message_status: 'unread' | 'read' | 'archived'; feedback_category: 'suggestion' | 'bug' | 'website_experience' | 'content' | 'other'; feedback_status: 'new' | 'reviewed' | 'archived'; campaign_status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed'; };
     CompositeTypes: { [_ in never]: never };
   };

@@ -1,7 +1,6 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks';
 import { Loader2 } from 'lucide-react';
-import { cn } from '@/utils/helpers';
 
 export function AdminProtectedRoute() {
   const { adminUser, loading } = useAuth();
@@ -11,5 +10,5 @@ export function AdminProtectedRoute() {
 
   if (!adminUser) return <Navigate to="/admin/login" replace state={{ from: location }} />;
 
-  return null;
+  return <Outlet />;
 }

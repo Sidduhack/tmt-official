@@ -5,16 +5,16 @@ import { cn } from '@/utils/helpers';
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalProvider, ModalHeader, ModalContent, ModalFooter, useModalContext } from '@/components/ui/Modal';
 import { audioManager, playSound, setSoundEnabled, isSoundEnabled } from '@/lib/audio';
-import { useAuth } from '@/hooks';
+import { useAuth, useReducedMotion } from '@/hooks';
 
 const NAV_ITEMS = [{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }, { label: 'Videos', href: '/videos' }, { label: 'Projects', href: '/projects' }, { label: 'AI Studio', href: '/ai-studio' }, { label: 'Updates', href: '/updates' }, { label: 'Feedback', href: '/feedback' }, { label: 'Contact', href: '/contact' }];
 
-function MobileMenu() { const { isOpen, close } = useModalContext(); const location = useLocation(); const reducedMotion = useReducedMotion();
+function MobileMenu() { const { isOpen, close } = useModalContext(); const reducedMotion = useReducedMotion();
   useEffect(() => { if (isOpen) document.body.style.overflow = 'hidden'; else document.body.style.overflow = ''; return () => { document.body.style.overflow = ''; }; }, [isOpen]);
   return <Modal closeOnOverlayClick={true} closeOnEscape={true} size="full"><ModalHeader className="border-b border-[rgb(var(--color-glass-border))]"><Link to="/" onClick={close} className="font-display font-semibold text-xl text-[rgb(var(--color-text))]">TMT OFFICIAL</Link></ModalHeader><ModalContent className="py-8"><nav className="flex flex-col gap-2">{NAV_ITEMS.map(item => <NavLink key={item.href} to={item.href} onClick={close} className={({ isActive }) => cn('px-4 py-4 rounded-xl text-lg font-medium transition-colors', isActive ? 'bg-[rgb(var(--color-accent))/0.15] text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-glass-hover))]')}>{item.label}</NavLink>)}</nav><div className="mt-8 pt-8 border-t border-[rgb(var(--color-glass-border))]"><Link to="/updates" onClick={close} className="btn-primary w-full justify-center py-4 text-lg">Subscribe for Updates</Link></div></ModalContent></Modal>;
 }
 
-function DesktopNav() { const location = useLocation(); const { adminUser, signOut } = useAuth();
+function DesktopNav() { const { adminUser, signOut } = useAuth();
   return <nav className="hidden lg:flex items-center gap-8" aria-label="Main navigation">{NAV_ITEMS.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors', isActive ? 'text-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent))/0.1]' : 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-glass-hover))]')}>{item.label}</NavLink>)} {adminUser ? <> <Link to="/admin" className="btn-secondary text-sm">Dashboard</Link> <Button variant="ghost" size="sm" onClick={signOut}>Logout</Button> </> : <Link to="/admin/login" className="btn-primary text-sm">Admin</Link>}</nav>;
 }
 

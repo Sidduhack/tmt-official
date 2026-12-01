@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, Search, ArrowLeft, RotateCcw } from 'lucide-react';
 import { cn } from '@/utils/helpers';

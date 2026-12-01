@@ -62,5 +62,5 @@ export function Home() {
 
   if (loading) return <div className="min-h-screen flex items-center justify-center bg-[rgb(var(--color-bg))]"><Loader2 className="w-12 h-12 animate-spin text-[rgb(var(--color-accent))]" /></div>;
 
-  return <><!introDone && <IntroExperience onComplete={() => setIntroDone(true)} /><Hero featuredVideo={featuredVideo} /><LatestVideos videos={videos} categories={categories} /><About /><CTABanner /></>;
+  return <>{!introDone && <IntroExperience onComplete={() => setIntroDone(true)} />}<Hero featuredVideo={featuredVideo} /><LatestVideos videos={videos} categories={categories} /><About /><CTABanner /></>;
 }

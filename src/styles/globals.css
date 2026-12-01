@@ -47,7 +47,7 @@
     --nav-height: 72px;
   }
 
-  * { @apply border-border-subtle; }
+  * { border-color: rgb(var(--color-border-subtle)); }
 
   html { @apply scroll-smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 

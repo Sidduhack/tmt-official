@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Check, Loader2, AlertCircle, Save, Bell } from 'lucide-react';
+import { Mail, Check, Loader2, AlertCircle, Save, Bell, Send } from 'lucide-react';
 import { cn } from '@/utils/helpers';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';

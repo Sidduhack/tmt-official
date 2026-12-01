@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { videoService } from '@/services/api';
 import type { AdminUser, Video, VideoCategory, Subscriber, ContactMessage, Feedback } from '@/types';
 
 export function useAuth() {
@@ -23,7 +24,7 @@ export function useAuth() {
   }, []);
 
   const checkAdminRole = async (userId: string) => {
-    const { data } = await supabase.from('admin_users').select('*, profiles(email, full_name, avatar_url)').eq('user_id', userId).single();
+    const { data } = await supabase.from('admin_users').select('*').eq('user_id', userId).single();
     if (data) setAdminUser(data as AdminUser);
   };
 
@@ -46,9 +47,13 @@ export function useVideos(filters?: { category?: string; featured?: boolean; lim
       const page = reset ? 1 : (filters?.page ?? 1);
       const limit = filters?.limit ?? 12;
       const offset = (page - 1) * limit;
-      const { data, count } = await supabase.rpc('get_published_videos', { p_limit: limit, p_offset: offset, p_category_slug: filters?.category, p_featured: filters?.featured ?? null });
-      if (reset) setVideos(data as Video[]); else setVideos(prev => [...prev, ...(data as Video[])]);
-      setTotal(count as number); setHasMore(offset + (data as Video[]).length < (count as number));
+      const [rows, count] = await Promise.all([
+        videoService.getPublished(limit, offset, filters?.category, filters?.featured),
+        videoService.getPublishedCount(filters?.category, filters?.featured),
+      ]);
+      if (reset) setVideos(rows); else setVideos(prev => [...prev, ...rows]);
+      setTotal(count);
+      setHasMore(offset + rows.length < count);
     } catch (err) { setError(err instanceof Error ? err.message : 'Failed to load videos'); }
     finally { setLoading(false); }
   }, [filters?.category, filters?.featured, filters?.limit, filters?.page]);
@@ -64,10 +69,14 @@ export function useVideo(slug: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from('videos').select('*, video_categories(*)').eq('slug', slug).eq('status', 'published').single()
-      .then(({ data, error }) => { if (error) { if (error.code === 'PGRST116') setVideo(null); else setError(error.message); } else setVideo(data as Video); })
-      .catch(() => setError('Failed to load video'))
-      .finally(() => setLoading(false));
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('videos').select('*, video_categories(*)').eq('slug', slug).eq('status', 'published').single();
+        if (error) { if (error.code === 'PGRST116') setVideo(null); else setError(error.message); }
+        else setVideo(data as Video);
+      } catch { setError('Failed to load video'); }
+      finally { setLoading(false); }
+    })();
   }, [slug]);
 
   return { video, loading, error };
@@ -79,10 +88,13 @@ export function useCategories() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from('video_categories').select('*').order('name')
-      .then(({ data, error }) => { if (error) setError(error.message); else setCategories(data as VideoCategory[]); })
-      .catch(() => setError('Failed to load categories'))
-      .finally(() => setLoading(false));
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('video_categories').select('*').order('name');
+        if (error) setError(error.message); else setCategories((data ?? []) as VideoCategory[]);
+      } catch { setError('Failed to load categories'); }
+      finally { setLoading(false); }
+    })();
   }, []);
 
   return { categories, loading, error };
@@ -94,10 +106,14 @@ export function useFeaturedVideo() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from('videos').select('*, video_categories(*)').eq('status', 'published').eq('featured', true).order('published_at', { ascending: false }).limit(1).single()
-      .then(({ data, error }) => { if (error) { if (error.code === 'PGRST116') setVideo(null); else setError(error.message); } else setVideo(data as Video); })
-      .catch(() => setError('Failed to load featured video'))
-      .finally(() => setLoading(false));
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('videos').select('*, video_categories(*)').eq('status', 'published').eq('featured', true).order('published_at', { ascending: false }).limit(1).single();
+        if (error) { if (error.code === 'PGRST116') setVideo(null); else setError(error.message); }
+        else setVideo(data as Video);
+      } catch { setError('Failed to load featured video'); }
+      finally { setLoading(false); }
+    })();
   }, []);
 
   return { video, loading, error };

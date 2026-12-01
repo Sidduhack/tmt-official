@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode, KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/helpers';
 import { Button } from './Button';
@@ -18,7 +18,7 @@ export function Modal({ children, className, size = 'md', closeOnOverlayClick = 
   const { isOpen, close } = useModalContext(); const reducedMotion = useReducedMotion();
   if (!isOpen) return null;
   const sizeClasses = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', full: 'max-w-4xl' };
-  const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && closeOnEscape) close(); };
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => { if (e.key === 'Escape' && closeOnEscape) close(); };
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" aria-hidden="true" onClick={closeOnOverlayClick ? close : undefined} style={{ opacity: reducedMotion ? 1 : 0, transition: reducedMotion ? 'none' : 'opacity 200ms ease-out' }} />
