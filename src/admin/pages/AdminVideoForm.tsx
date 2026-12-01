@@ -29,7 +29,7 @@ export function AdminVideoForm() {
   });
 
   useEffect(() => { adminCategoryService.getAll().then(setCategories).catch(console.error); }, []);
-  useEffect(() => { if (isEditing) { setLoading(true); adminVideoService.getById(id!).then(v => { if (v) setFormData({ ...v, tags: v.tags.join(', ') }); setLoading(false); }); } }, [id, isEditing]);
+  useEffect(() => { if (isEditing) { setLoading(true); adminVideoService.getById(id!).then(v => { if (v) setFormData({ ...v, description: v.description ?? '', thumbnail_url: v.thumbnail_url ?? '', category_id: v.category_id ?? '', scheduled_at: v.scheduled_at ?? '', tags: v.tags.join(', ') }); setLoading(false); }); } }, [id, isEditing]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const { name, value } = e.target; setFormData(prev => ({ ...prev, [name]: value })); if (name === 'title' && !formData.slug) setFormData(prev => ({ ...prev, slug: value.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '') })); };
 
