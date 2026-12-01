@@ -47,4 +47,13 @@ function LogTable({ logs }: { logs: { id: string; actor_id: string; action: stri
 
 function LogTableSkeleton() { return <div className="overflow-x-auto"><table className="w-full"><tbody>{Array.from({ length: 5 }).map((_, i) => <tr key={i} className="animate-pulse"><td className="px-4 py-3"><div className="h-8 bg-[rgb(var(--color-glass))] rounded w-24" /></td><td className="px-4 py-3"><div className="h-5 bg-[rgb(var(--color-glass))] rounded w-20" /></td><td className="px-4 py-3"><div className="h-4 bg-[rgb(var(--color-glass))] rounded w-24" /></td><td className="px-4 py-3"><div className="h-4 bg-[rgb(var(--color-glass))] rounded w-20" /></td><td className="px-4 py-3"><div className="h-4 bg-[rgb(var(--color-glass))] rounded w-32" /></td><td className="px-4 py-3"><div className="h-4 bg-[rgb(var(--color-glass))] rounded w-28" /></td></tr>)}</tbody></table></div>; }
 
-function LogPagination({ current, total, onChange }: { current: number; total: number; onChange: (page: number) => void }) { if (total <= 1) return null; return <nav className="flex items-center justify-center gap-2 p-4 border-t border-[rgb(var(--color-glass-border))]" aria-label="Pagination"><Button variant="ghost" size="sm" onClick={() => onChange(current - 1)} disabled={current === 1}><ChevronLeft className="w-5 h-5" /></Button><span className="px-4 text-sm text-[rgb(var(--color-text-muted))]">Page {current} of {total}</span><Button variant="ghost" size="sm" onClick={() => onChange(current + 1)} disabled={current === total}><ChevronRight className="w-5 h-5" /></Button></nav>; }
+function LogPagination({ current, total, onChange }: { current: number; total: number; onChange: (page: number) => void }) {
+  if (total <= 1) return null;
+  return (
+    <nav className="flex items-center justify-center gap-2 p-4 border-t border-[rgb(var(--color-glass-border))]" aria-label="Pagination">
+      <Button variant="ghost" size="sm" onClick={() => onChange(current - 1)} disabled={current <= 1}><ChevronLeft className="w-5 h-5" /></Button>
+      <span className="px-4 text-sm text-[rgb(var(--color-text-muted))]">Page {current} of {total}</span>
+      <Button variant="ghost" size="sm" onClick={() => onChange(current + 1)} disabled={current >= total}><ChevronRight className="w-5 h-5" /></Button>
+    </nav>
+  );
+}
