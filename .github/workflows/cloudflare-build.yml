@@ -2,7 +2,7 @@ name: Cloudflare Pages build check
 
 on:
   push:
-    branches: [cloudflare-fixes]
+    branches: [main, cloudflare-fixes]
   pull_request:
     branches: [main]
 
