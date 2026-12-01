@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Video, Users, Mail, MessageSquare, FileText, TrendingUp, TrendingDown, Clock, CheckCircle, AlertCircle, Loader2, ChevronRight, ExternalLink } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/utils/helpers';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,7 @@ import type { Video, Subscriber, ContactMessage, Feedback } from '@/types';
 const DATE_RANGES = [{ value: 'today', label: 'Today' }, { value: '7d', label: '7 Days' }, { value: '30d', label: '30 Days' }, { value: '90d', label: '90 Days' }];
 
 export function AdminDashboard() {
+  const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<'today' | '7d' | '30d' | '90d'>('30d');
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [recentVideos, setRecentVideos] = useState<Video[]>([]);
