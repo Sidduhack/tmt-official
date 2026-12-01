@@ -67,8 +67,8 @@ export const contactService = {
 };
 
 export const feedbackService = {
-  async submit(data: { category: 'suggestion' | 'bug' | 'website_experience' | 'content' | 'other'; rating: number; message: string; email?: string; page_context?: string }): Promise<Feedback> {
-    const { data, error } = await supabase.from('feedback').insert({ ...data, user_agent: navigator.userAgent }).select().single();
+  async submit(payload: { category: 'suggestion' | 'bug' | 'website_experience' | 'content' | 'other'; rating: number; message: string; email?: string; page_context?: string }): Promise<Feedback> {
+    const { data, error } = await supabase.from('feedback').insert({ ...payload, user_agent: navigator.userAgent }).select().single();
     if (error) throw error; return data as Feedback;
   },
 };
