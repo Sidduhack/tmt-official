@@ -57,3 +57,4 @@ function LogPagination({ current, total, onChange }: { current: number; total: n
     </nav>
   );
 }
+}
