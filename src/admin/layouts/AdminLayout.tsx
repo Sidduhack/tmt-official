@@ -1,6 +1,6 @@
-import { Outlet, useLocation, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, NavLink, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks';
-import { LayoutDashboard, Video, FolderGit2, Users, Mail, MessageSquare, BarChart3, FileText, Settings, LogOut, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Video, FolderGit2, Users, Mail, MessageSquare, BarChart3, FileText, Settings, LogOut, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/utils/helpers';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +12,6 @@ const ADMIN_NAV = [{ label: 'Overview', href: '/admin/dashboard', icon: LayoutDa
 
 export function AdminLayout() {
   const location = useLocation();
-  const navigate = useNavigate();
   const { adminUser, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
