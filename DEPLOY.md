@@ -37,8 +37,10 @@ This lets React Router handle direct visits and refreshes on nested routes.
 
 In Cloudflare Pages → your project → Custom domains, add:
 
-- `tmtofficial.in`
-- `www.tmtofficial.in` (only if you want the www hostname)
+- `play.tmtofficial.in` (primary production hostname)
+- `tmtofficial.in` (optional redirect/secondary hostname)
+
+Add `play.tmtofficial.in` under Pages → Custom domains. Cloudflare will validate the hostname and create or request the required DNS record in the `tmtofficial.in` zone. If DNS is managed elsewhere, create a CNAME record named `play` pointing to the exact `<project>.pages.dev` hostname shown by your Cloudflare Pages project. Do not guess the Pages target. Wait for the domain status to become Active and confirm HTTPS is enabled.
 
 Keep DNS for the Pages domain managed in Cloudflare. Do not point the domain back to Vercel.
 
