@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { Separator } from '@/components/ui/Separator';
 import { contactService } from '@/services/api';
 import { trackContactSubmit } from '@/lib/analytics';
 
