@@ -3,13 +3,13 @@ import { cn } from '@/utils/helpers';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'elevated' | 'interactive';
-  padding?: 'none' | 'sm' | 'md' | 'lg';
+  padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
 }
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   { className, variant = 'default', padding = 'md', children, ...props }, ref
 ) {
   const variants = { default: 'glass-card', elevated: 'glass-elevated rounded-2xl', interactive: 'glass-card hover:shadow-[var(--shadow-glass-lg)] hover:-translate-y-1' };
-  const paddings = { none: '', sm: 'p-4', md: 'p-6', lg: 'p-8' };
+  const paddings = { none: '', sm: 'p-4', md: 'p-6', lg: 'p-8', xl: 'p-10' };
   return <div ref={ref} className={cn(variants[variant], paddings[padding], className)} {...props}>{children}</div>;
 });
 Card.displayName = 'Card';
